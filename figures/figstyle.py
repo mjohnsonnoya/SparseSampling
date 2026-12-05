@@ -86,12 +86,14 @@ def image(ax, data, frame=False, **kw):
     return im
 
 
-def shared_clim(arrays, zero_floor=False):
+def shared_clim(arrays, zero_floor=False, nsigma=5):
     """One (vmin, vmax) for a set of panels that share a colorbar.
 
     arrays      list of 2-D arrays; arrays[0] is the reference panel (for
                 example the ground truth). NaN marks an unmeasured pixel.
     zero_floor  True for magnitudes (Fourier transforms): the lower limit is 0.
+    nsigma      half-width of the limits in standard deviations. 5 everywhere
+                except the CeBi figure, whose notebook used 3.
 
     Panels drawn with one colorbar must use one pair of limits, so every figure
     script gets its limits here instead of computing them inline.
@@ -105,7 +107,7 @@ def shared_clim(arrays, zero_floor=False):
     """
     ref = np.asarray(arrays[0], dtype=float)
     c, s = np.nanmean(ref), np.nanstd(ref)
-    lo, hi = (0.0, c + 5 * s) if zero_floor else (c - 5 * s, c + 5 * s)
+    lo, hi = (0.0, c + nsigma * s) if zero_floor else (c - nsigma * s, c + nsigma * s)
     return float(f'{lo:.2g}'), float(f'{hi:.2g}')
 
 
@@ -130,7 +132,8 @@ def scalebar(ax, length, label, color='w', loc='lower right', size=7, box=False,
     return bar
 
 
-def colorbar(im, cax, unit=None, ticks=None, fmt='%g', labels=None, side='right', inset=False):
+def colorbar(im, cax, unit=None, ticks=None, fmt='%g', labels=None, side='right', inset=False,
+             horizontal=False):
     """A colorbar marked at its two limits.
 
     With a unit: numbers at the limits and the unit on top, horizontal
@@ -146,16 +149,22 @@ def colorbar(im, cax, unit=None, ticks=None, fmt='%g', labels=None, side='right'
     inset=True writes the two labels inside the bar at its ends (the lab's
     usual "L" and "H"), in white or ink, whichever contrasts with that end of
     the colormap. The bar then needs no label margin; make it about 0.14 in wide.
+    horizontal=True (inset only) lays the bar on its side, for a bar under one
+    panel: labels[0] sits inside its left end and labels[1] inside its right end.
     """
-    cb = cax.figure.colorbar(im, cax=cax)
+    if horizontal and not inset:
+        raise ValueError('a horizontal colorbar is drawn with inset=True')
+    cb = cax.figure.colorbar(im, cax=cax, orientation='horizontal' if horizontal else 'vertical')
     if inset:
         cb.set_ticks([])
         cb.outline.set_linewidth(0.5)
         for y, text, va, (r, g, b, _) in ((0.02, labels[0], 'bottom', im.cmap(0.0)),
                                           (0.98, labels[1], 'top', im.cmap(1.0))):
             dark = 0.299 * r + 0.587 * g + 0.114 * b < 0.5
-            cax.text(0.5, y, text, transform=cax.transAxes, ha='center', va=va,
-                     fontsize=mpl.rcParams['font.size'], color='w' if dark else INK)
+            where = (dict(x=y, y=0.45, ha='left' if va == 'bottom' else 'right', va='center')
+                     if horizontal else dict(x=0.5, y=y, ha='center', va=va))
+            cax.text(s=text, transform=cax.transAxes,
+                     fontsize=mpl.rcParams['font.size'], color='w' if dark else INK, **where)
         return cb
     cb.ax.yaxis.set_ticks_position(side)
     cb.set_ticks(list(im.get_clim()) if ticks is None else ticks)

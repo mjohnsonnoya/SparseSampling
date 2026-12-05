@@ -1,19 +1,25 @@
 """Fig. 3 (drift correction of the reconstructed BSCCO map), built to the house
 standard. Writes to figures/out/ only.
 
-STATUS 2026-11-16: this is the J16 candidate and is AHEAD of the manuscript.
-The Fig. 3 now in paper/ (commit e39f2bb) came from the previous revision of
-this script, which took the drift-corrected map from the notebook's "after"
-branch (drift field fitted to the reconstruction itself, no crop here, no
-Fourier zoom). Remove this note once the candidate is approved and pushed.
+In the manuscript since 2026-11-26 (commit 822d3a7 in paper/; 09e9ef1 moved the
+Fourier scale bars to the lower right corner). The file it replaced (commit
+e39f2bb) took the drift-corrected map from the notebook's "after" branch: drift
+field fitted to the reconstruction itself, no Fourier zoom.
 
 What the panels are (J16, Jenny 2026-10-24; Richard 2026-11-02):
   (b) is the reconstruction after drift correction with the field measured on the
       CO-ACQUIRED TOPOGRAPHY (notebook cells 34-41), which is what the caption
       says. Earlier versions used a field fitted to the reconstruction itself.
   Real-space crop: a drift-corrected map has no measured data to draw from along
-      its border, so the remap repeats border values there (about 5 px at the top,
-      3 px at the right for this field). CROP px are removed from every side with
+      parts of its border, so the remap repeats border values there. Measured for
+      this field on 2026-11-26: up to 5 px at the top, 4 px at the right, 2 px at
+      the left (5 px near the corners), none at the bottom; 5 px from every side
+      would remove all of them. CROP is 8 px because the drift field itself is
+      also less accurate near every edge, the bottom included (its low-pass
+      filter wraps around the frame); in a synthetic test with a known drift that
+      error fell to its interior level about 8 px in. The affected edges depend
+      on the field: the version fitted to the reconstruction ran off the bottom
+      and the left instead. CROP px are removed from every side with
       the lab's dfc.cropedge(force_commen=True), which also resamples the map by
       about 1% so a whole number of lattice periods fits it. (a) is the SAME
       window of the uncorrected reconstruction (a plain slice, no resampling), so
@@ -130,8 +136,9 @@ for c, (rs, ftm, px, title) in enumerate([(before, ft_before, px_before, 'Recons
     ax[1][c].set_ylim(-Q_VIEW, Q_VIEW)
     ax[0][c].set_title(title, fontweight='bold', pad=3)
     fs.scalebar(ax[0][c], 10, '10 nm', color='w', size=8.6)
-    # pinned a little left of the corner: a Bragg peak sits in the lower right
-    fs.scalebar(ax[1][c], 0.5, '0.5 Å$^{-1}$', color=fs.INK, size=8.6, anchor=(0.80, 0.0))
+    # lower right corner, as on every other panel (J6, Jenny 2026-10-24); 4 pt lower
+    # than the default so the label clears the Bragg peak that sits just above it
+    fs.scalebar(ax[1][c], 0.5, '0.5 Å$^{-1}$', color=fs.INK, size=8.6, anchor=(1.0, -0.037))
     fs.panel_label(ax[0][c], 'ab'[c], note='−22 mV', on_image=True)
     fs.panel_label(ax[1][c], 'cd'[c], on_image=True)
 

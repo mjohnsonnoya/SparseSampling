@@ -15,7 +15,8 @@ from here without editing.
 | `driftcorr_method_comparison.py` | comparison of drift correction resampling methods (May 2026); a research check, never a manuscript figure | nothing | moved here 2026-11-16 |
 | `fig2_caption_4x4.tex`, `fig2_caption_condensed.tex` | Fig. 2 caption drafts, staged before they were applied | the caption in `paper/main.tex` | 2026-09 |
 | `rebuild_check/` | the 2026-11-13 exercise that rebuilt the Illustrator Figs. 1 and 3 byte for byte; `HANDOFF.md` documents what was learned | `../fig1_ss_overview.py`, `../fig3_drift_results.py`; its `regen_arrays.py` became `../data_bscco.py` | 2026-11-16 |
-| `ASS_pipeline_panels/` | Illustrator file and panels for the first pipeline figure, built on BSCCO (not in git) | `../fig_ASS_pipeline_cebi.py` | 2026-09 |
+| `fig_ASS_pipeline_cebi.py` | Fig. 7 until 2026-11-28: its `lowpass` mode with `--paper` made `paper/figure_ASS_pipeline_cebi_topo.pdf`. Not on the house standard (Type 3 fonts, images resampled by `rasterized=True`, a 4 pt legend, no scale bars) | `../fig7_adaptive_pipeline_cebi.py`, which runs the same pipeline with the same seed | 2026-11-28 |
+| `ASS_pipeline_panels/` | Illustrator file and panels for the first pipeline figure, built on BSCCO (not in git) | `fig_ASS_pipeline_cebi.py` above | 2026-09 |
 | `outputs/` | old renders of the scripts above (not in git) | | |
 
 Still useful from here: `rebuild_check/compare_pdfs.py old.pdf new.pdf` compares
